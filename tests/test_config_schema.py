@@ -105,6 +105,12 @@ rejects("a required input dropped (seurat_rds)",
 rejects("an empty path where one is required",
         lambda c: set_in(c, "input", "seurat_rds", ""))
 
+rejects("a list of assays where one name is expected",
+        lambda c: set_in(c, "input", "atac_assay", ["peaks", "ATAC"]))
+
+rejects("a typo'd assay key (`atac_assays` for `atac_assay`)",
+        lambda c: set_in(c, "input", "atac_assays", "ATAC"))
+
 rejects("a species the pipeline has no vocabulary for",
         lambda c: set_in(c, "input", "species", "mouse"))
 
@@ -160,6 +166,17 @@ keeps("an empty reduction, meaning `compute a layout`",
 
 keeps("a named reduction",
       lambda c: set_in(c, "input", "reduction", "wnn.umap"))
+
+keeps("assays under other names",
+      lambda c: (set_in(c, "input", "rna_assay", "GEX"),
+                 set_in(c, "input", "atac_assay", "ATAC")))
+
+keeps("empty assay names, meaning RNA and peaks",
+      lambda c: (set_in(c, "input", "rna_assay", ""),
+                 set_in(c, "input", "atac_assay", "")))
+
+keeps("a config from before the assay keys existed",
+      lambda c: (c["input"].pop("rna_assay"), c["input"].pop("atac_assay")))
 
 keeps("empty genome files, meaning `try to fetch them`",
       lambda c: (set_in(c, "input", "genome_annotation", ""),

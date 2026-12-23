@@ -118,6 +118,26 @@ elif grep -q "BOTH or NEITHER" "$WORK/out"; then
 else say FAIL "refused, but not with the both-or-neither reason"; fi
 restore
 
+# 6b. the assay names reach R01's command line. The schema accepting the keys
+#     says nothing about that: a key that is validated and never passed on would
+#     read "RNA" and "peaks" whatever the config said.
+r01_cmd() {
+    snakemake --snakefile "$SCENICPLUS_PATH/Snakefile" -n -p --cores 1 2>&1 \
+        | grep -m1 'scenicplus_01_seurat_to_anndata.R --rds'
+}
+edit_cfg 'c["input"].update(rna_assay="GEX", atac_assay="my ATAC")'
+_CMD="$(r01_cmd)"
+if [[ "$_CMD" == *"--rna_assay GEX "* && "$_CMD" == *"--atac_assay 'my ATAC' "* ]]; then
+    say ok "input.rna_assay and input.atac_assay reach R01, quoted"
+else say FAIL "the assay names do not reach R01: ${_CMD:-no R01 command found}"; fi
+restore
+edit_cfg 'c["input"].pop("rna_assay"); c["input"].pop("atac_assay")'
+_CMD="$(r01_cmd)"
+if [[ -n "$_CMD" && "$_CMD" != *_assay* ]]; then
+    say ok "...and a config without them passes neither flag"
+else say FAIL "without the assay keys: ${_CMD:-no R01 command found}"; fi
+restore
+
 # 7. the DAG's SHAPE, not just that it builds.
 #
 # The whole argument for I3 is that declaring each stage's real inputs recovers

@@ -14,11 +14,14 @@ editors, and typographic dashes and section signs do not always survive that.
 
 One Seurat object holding both modalities:
 
-- RNA counts in the `RNA` assay
-- ATAC peak counts in the `peaks` assay
+- RNA counts and normalized expression, in the `RNA` assay
+- ATAC peak counts, in the `peaks` assay
 - a categorical cell-type column
 
-The pipeline will not start without the last of those. Fragment paths inside the
+If your assays have other names, such as `ATAC`, there is no need to rename them:
+step E has a config key for each.
+
+The pipeline will not start without the cell-type column. Fragment paths inside the
 object may be dangling and that is fine, because no step reads them, so copying
 the .rds alone is enough.
 
@@ -121,6 +124,7 @@ RUNBOOK section 3, and section 2b for mouse.
 | key | value |
 |---|---|
 | `input.seurat_rds` | absolute path to the object |
+| `input.rna_assay`, `input.atac_assay` | the assays' names, if not `RNA` and `peaks` |
 | `input.celltype_column` | the categorical column to group by |
 | `input.reduction` | the reduction every figure is drawn on, e.g. `wnn.umap` |
 | `input.species` | `hsapiens` or `mmusculus` |

@@ -14,10 +14,17 @@ Pipeline: "ScenicPlus"
 # -----------------------------------------------------------------------------
 input:
   # Seurat .rds object containing both modalities.
-  #   - Normalized expression in the "RNA" assay
-  #   - Peak counts in the "peaks" assay
+  #   - Normalized expression in the assay named by `rna_assay`
+  #   - Peak counts in the assay named by `atac_assay`
   #   - Cell-type annotation in metadata column `celltype_column`
   seurat_rds: "/path/to/seurat_object.rds"
+
+  # What the two assays are called in that object, exactly as `Assays(obj)`
+  # prints them. A peak assay is often called "ATAC" instead. Empty or omitted
+  # means "RNA" and "peaks". A name the object does not have stops step 01, and
+  # the message lists the ones it does have.
+  rna_assay: "RNA"
+  atac_assay: "peaks"
 
   # Metadata column carrying the cell-type label used for DARs and downstream grouping.
   celltype_column: "cell_type"

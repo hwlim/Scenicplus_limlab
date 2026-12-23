@@ -14,8 +14,8 @@ Refer to the first three files only for technical detail and scenic+ API usages;
 
 ## Input
 A seurat object file (rds) containing cell type annotation and normalized gene expression where
-RNA assay is stored in RNA assay
-ATAC assay is stored in peaks assay
+RNA assay is stored in RNA assay, or the one named by `input.rna_assay`
+ATAC assay is stored in peaks assay, or the one named by `input.atac_assay`
 
 Optionally, the user can restrict the analysis to a focused subset of cell
 types by setting `input.celltype_scope` in `config.yaml` to a list of values

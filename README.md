@@ -299,8 +299,10 @@ accident.
 ## Inputs (set in `config/config.yaml`)
 
 1. `input.seurat_rds` — Seurat `.rds` with:
-   - `RNA` assay containing **normalized** expression in `data` and raw counts in `counts`,
-   - `peaks` assay containing peak counts (regions named `chr-start-end` or `chr:start-end`),
+   - an RNA assay containing **normalized** expression in `data` and raw counts in `counts`,
+   - an ATAC assay containing peak counts (regions named `chr-start-end` or `chr:start-end`),
+   - these are read from the assays called `RNA` and `peaks`; set
+     `input.rna_assay` / `input.atac_assay` if yours have other names,
    - cell-type column (`input.celltype_column`) in `@meta.data`.
    - (optional) UMAP/PCA reductions — every one is exported;
      `input.reduction` decides which the figures use.

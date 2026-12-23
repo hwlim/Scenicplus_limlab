@@ -22,9 +22,28 @@ option_list <- list(
               help = paste("Name of the Seurat reduction to use as the plotting",
                            "layout downstream, exactly as Reductions(obj) prints",
                            "it. Empty = none chosen, and step 02 computes one.")),
+  make_option(c("--rna_assay"),      type = "character", default = "",
+              help = paste("Assay with the expression data, exactly as",
+                           "Assays(obj) prints it. Empty = RNA.")),
+  make_option(c("--atac_assay"),     type = "character", default = "",
+              help = paste("Assay with the peak counts, exactly as Assays(obj)",
+                           "prints it. Empty = peaks.")),
   make_option(c("--out_dir"),        type = "character")
 )
 opt <- parse_args(OptionParser(option_list = option_list))
+
+# Empty means the usual name, so a config without the keys, a config with them
+# empty, and a call without the flags all behave the same.
+or_default <- function(x, default) {
+  x <- trimws(x)
+  if (nzchar(x)) x else default
+}
+rna_assay  <- or_default(opt$rna_assay,  "RNA")
+atac_assay <- or_default(opt$atac_assay, "peaks")
+if (rna_assay == atac_assay) {
+  stop("input.rna_assay and input.atac_assay both name '", rna_assay,
+       "'. They must be two different assays.")
+}
 
 stopifnot(file.exists(opt$rds))
 dir.create(opt$out_dir, recursive = TRUE, showWarnings = FALSE)
@@ -32,8 +51,18 @@ dir.create(opt$out_dir, recursive = TRUE, showWarnings = FALSE)
 message("[seurat_to_anndata] Reading: ", opt$rds)
 obj <- readRDS(opt$rds)
 
-if (!"RNA" %in% Assays(obj))    stop("Seurat object missing 'RNA' assay")
-if (!"peaks" %in% Assays(obj))  stop("Seurat object missing 'peaks' assay")
+# Checked on the object because the schema cannot: only the .rds knows what its
+# assays are called.
+wanted <- c(input.rna_assay = rna_assay, input.atac_assay = atac_assay)
+absent <- wanted[!wanted %in% Assays(obj)]
+if (length(absent) > 0) {
+  stop("no such assay in this Seurat object: ",
+       paste0(names(absent), " '", absent, "'", collapse = ", "), "\n",
+       "  Available: ", paste(Assays(obj), collapse = ", "), "\n",
+       "  Set each key named above to one of those in config.yaml.")
+}
+message("[seurat_to_anndata] Assays: RNA from '", rna_assay,
+        "', ATAC from '", atac_assay, "'")
 if (!opt$celltype_col %in% colnames(obj@meta.data)) {
   stop("celltype_column '", opt$celltype_col, "' not found in metadata")
 }
@@ -74,11 +103,12 @@ if (length(scope) > 0) {
 #     writing a 10X-style mtx that the python step ingests via scanpy. The raw
 #     (un-normalized) counts go to rna_raw_counts.mtx; the normalized log-counts
 #     go to rna_norm.mtx so both can be packed into AnnData (.X and .raw).
-DefaultAssay(obj) <- "RNA"
-rna_raw  <- GetAssayData(obj, assay = "RNA", layer = "counts")
-rna_norm <- GetAssayData(obj, assay = "RNA", layer = "data")
+DefaultAssay(obj) <- rna_assay
+rna_raw  <- GetAssayData(obj, assay = rna_assay, layer = "counts")
+rna_norm <- GetAssayData(obj, assay = rna_assay, layer = "data")
 if (length(rna_norm@x) == 0) {
-  stop("RNA 'data' layer is empty — normalize the RNA assay before running.")
+  stop("the 'data' layer of assay '", rna_assay,
+       "' is empty: normalize that assay before running.")
 }
 
 writeMM(rna_raw,  file.path(opt$out_dir, "rna_raw_counts.mtx"))
@@ -91,7 +121,7 @@ write.table(colnames(rna_raw),
             quote = FALSE, row.names = FALSE, col.names = FALSE)
 
 # --- ATAC counts (peaks x cells, raw)
-atac_raw <- GetAssayData(obj, assay = "peaks", layer = "counts")
+atac_raw <- GetAssayData(obj, assay = atac_assay, layer = "counts")
 writeMM(atac_raw, file.path(opt$out_dir, "atac_counts.mtx"))
 write.table(colnames(atac_raw),
             file.path(opt$out_dir, "atac_barcodes.tsv"),

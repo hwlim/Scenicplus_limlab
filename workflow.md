@@ -56,7 +56,8 @@ Split a Seurat object into Matrix-Market artifacts that the Python steps can
 ingest without `SeuratDisk`. Also exports any pre-computed reductions (UMAP /
 PCA) so the curated layout flows through.
 
-- **In:** `input.seurat_rds` (must have `RNA` + `peaks` assays and
+- **In:** `input.seurat_rds` (must have the assays named by `input.rna_assay`
+  and `input.atac_assay`, by default `RNA` and `peaks`, and
   `input.celltype_column` in `@meta.data`)
 - **Out:** `interim/seurat_export/{rna_raw_counts.mtx, rna_norm.mtx,
   rna_features.tsv, rna_barcodes.tsv, atac_counts.mtx, atac_barcodes.tsv,
@@ -64,7 +65,8 @@ PCA) so the curated layout flows through.
   reductions.txt, summary.txt}`
 - **Key options:** `--celltype_col`, `--celltype_scope` (comma-separated;
   if non-empty, the Seurat object is subset to those cell types before export
-  — every downstream step then operates on the focused universe)
+  — every downstream step then operates on the focused universe),
+  `--rna_assay`, `--atac_assay`
 
 ```r
 obj <- readRDS(opt$rds)
@@ -77,9 +79,9 @@ if (length(scope) > 0) {
   obj  <- obj[, keep]
 }
 
-rna_raw  <- GetAssayData(obj, assay = "RNA",   slot = "counts")
-rna_norm <- GetAssayData(obj, assay = "RNA",   slot = "data")
-atac_raw <- GetAssayData(obj, assay = "peaks", slot = "counts")
+rna_raw  <- GetAssayData(obj, assay = rna_assay,  layer = "counts")
+rna_norm <- GetAssayData(obj, assay = rna_assay,  layer = "data")
+atac_raw <- GetAssayData(obj, assay = atac_assay, layer = "counts")
 
 writeMM(rna_raw,  ".../rna_raw_counts.mtx")
 writeMM(rna_norm, ".../rna_norm.mtx")
@@ -353,7 +355,7 @@ sc.pl.umap(er_adata, color=eRegulon_name, cmap="viridis", ...)
 
 | Section                 | Drives                                                  |
 | ----------------------- | ------------------------------------------------------- |
-| `input.*`               | RDS path, cell-type column, optional `celltype_scope`, species/assembly, cisTarget DBs, motif annotations |
+| `input.*`               | RDS path, assay names, cell-type column, optional `celltype_scope`, species/assembly, cisTarget DBs, motif annotations |
 | `output.{root,tmp}`     | output root and scratch dirs                            |
 | `cistopic.*`            | LDA hyperparameters (step 04) + DAR thresholds (step 05) |
 | `scenicplus.*`          | search-space, motif-enrichment, ctx/DEM thresholds (step 06/07) |

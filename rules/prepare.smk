@@ -54,7 +54,8 @@ rule R01_seurat_export:
         runtime=rt("R01_seurat_export"),
     params:
         cfg=cfg_params("input.seurat_rds", "input.celltype_column",
-                       "input.celltype_scope", "input.reduction"),
+                       "input.celltype_scope", "input.reduction",
+                       "input.rna_assay", "input.atac_assay"),
         out_dir=EXPORT_DIR,
         celltype_col=config["input"]["celltype_column"],
         # Omitted rather than passed empty: see opt_arg() in common.smk for the
@@ -63,12 +64,16 @@ rule R01_seurat_export:
                       ",".join(str(x) for x in
                                config["input"].get("celltype_scope", []) or [])),
         reduction=opt_arg("--reduction", _REDUCTION),
+        rna_assay=opt_arg("--rna_assay", config["input"].get("rna_assay")),
+        atac_assay=opt_arg("--atac_assay", config["input"].get("atac_assay")),
     shell:
         "Rscript {input.script}"
         " --rds {input.rds:q}"
         " --celltype_col {params.celltype_col:q}"
         " {params.scope}"
         " {params.reduction}"
+        " {params.rna_assay}"
+        " {params.atac_assay}"
         " --out_dir {params.out_dir:q}"
         " 2>&1 | tee {log}"
 

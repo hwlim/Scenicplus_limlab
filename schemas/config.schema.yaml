@@ -63,6 +63,10 @@ properties:
       # than a default. Whether the NAME exists cannot be checked here: only
       # the .rds knows, so R01 checks it against Reductions(obj).
       reduction: {type: string}
+      # Optional. Absent or empty means RNA and peaks. As with the reduction,
+      # whether the object HAS these assays is checked by R01.
+      rna_assay: {type: string}
+      atac_assay: {type: string}
       species:
         type: string
         enum: [hsapiens, mmusculus, dmelanogaster, ggallus]

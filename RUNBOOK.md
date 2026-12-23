@@ -217,6 +217,7 @@ Edit `config/config.yaml`:
 | key | value |
 |---|---|
 | `input.seurat_rds` | absolute path to your .rds |
+| `input.rna_assay` / `input.atac_assay` | the assays' names as `Assays(obj)` prints them. `RNA` and `peaks` unless yours differ |
 | `input.celltype_column` | `cell_type` |
 | `input.celltype_scope` | `[]` for all cells, or a subset of cell types |
 | `input.reduction` | the Seurat reduction every figure is drawn on, e.g. `wnn.umap`. Empty means one is computed, unintegrated |
